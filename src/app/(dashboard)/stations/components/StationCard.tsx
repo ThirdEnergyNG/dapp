@@ -1,7 +1,13 @@
+'use client';
+
+import { useState } from 'react';
 import { Station } from '../actions';
+import StationDetailModal from './StationDetailModal';
+import FundingModal from './FundingModal';
 
 interface StationCardProps {
   station: Station;
+  onFund?: (station: Station, amount: number, method: string) => void;
 }
 
 function getStatusBadgeStyles(status: Station['status']) {
@@ -34,10 +40,41 @@ function getStatusLabel(status: Station['status']) {
   }
 }
 
-export default function StationCard({ station }: StationCardProps) {
+export default function StationCard({ station, onFund }: StationCardProps) {
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [isFundingModalOpen, setIsFundingModalOpen] = useState(false);
   const progressPercentage = Math.min((station.currentAmount / station.targetAmount) * 100, 100);
   
+  const handleViewDetails = () => {
+    setIsDetailModalOpen(true);
+  };
+
+  const handleCloseDetailModal = () => {
+    setIsDetailModalOpen(false);
+  };
+
+  const handleOpenFundingModal = () => {
+    setIsFundingModalOpen(true);
+    setIsDetailModalOpen(false); // Close detail modal if open
+  };
+
+  const handleCloseFundingModal = () => {
+    setIsFundingModalOpen(false);
+  };
+
+  const handleFundingSuccess = (stationToFund: Station, amount: number, method: string) => {
+    if (onFund) {
+      onFund(stationToFund, amount, method);
+    }
+    setIsFundingModalOpen(false);
+  };
+
+  const handleDirectFund = () => {
+    setIsFundingModalOpen(true);
+  };
+
   return (
+    <>
     <div className="bg-background rounded-xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
       {/* Project Image */}
       <div className="relative h-48 overflow-hidden bg-gray-25">
@@ -132,29 +169,52 @@ export default function StationCard({ station }: StationCardProps) {
         
         {/* Action Buttons */}
         <div className="flex flex-col gap-2">
-          <button className="
-            flex-1 bg-primary hover:bg-primary-100 
-            text-gray-900 font-semibold
-            px-6 py-3 rounded-lg
-            transition-all duration-200
-            hover:transform hover:-translate-y-0.5
-            focus:outline-none focus:ring-2 focus:ring-primary/20
-          ">
+          <button 
+            onClick={handleDirectFund}
+            className="
+              flex-1 bg-primary hover:bg-primary-100 
+              text-gray-900 font-semibold
+              px-6 py-3 rounded-lg
+              transition-all duration-200
+              hover:transform hover:-translate-y-0.5
+              focus:outline-none focus:ring-2 focus:ring-primary/20
+            "
+          >
             Fund
           </button>
-          <button className="
-            bg-transparent
-            text-gray-700 font-medium
-            px-6 py-1.5 rounded-lg
-            hover:bg-gray-25 hover:border-gray-100
-            transition-all duration-200
-            focus:outline-none focus:ring-2 focus:ring-gray-100
-            whitespace-nowrap
-          ">
+          <button 
+            onClick={handleViewDetails}
+            className="
+              bg-transparent
+              text-gray-700 font-medium
+              px-6 py-1.5 rounded-lg
+              hover:bg-gray-25 hover:border-gray-100
+              transition-all duration-200
+              focus:outline-none focus:ring-2 focus:ring-gray-100
+              whitespace-nowrap
+            "
+          >
             View details
           </button>
         </div>
       </div>
     </div>
+
+    {/* Station Detail Modal */}
+    <StationDetailModal
+      station={station}
+      isOpen={isDetailModalOpen}
+      onClose={handleCloseDetailModal}
+      onFund={handleOpenFundingModal}
+    />
+
+    {/* Funding Modal */}
+    <FundingModal
+      station={station}
+      isOpen={isFundingModalOpen}
+      onClose={handleCloseFundingModal}
+      onSuccess={handleFundingSuccess}
+    />
+    </>
   );
 }

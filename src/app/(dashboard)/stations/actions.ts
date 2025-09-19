@@ -14,6 +14,21 @@ export interface Station {
   apy: string;
   closesIn: string;
   priority: 'essential' | 'high' | 'standard';
+  // Additional fields for modal
+  images?: string[];
+  installETA?: string;
+  startingTariff?: string;
+  vendorStake?: number;
+  hcsFeed?: string;
+  lastSync?: string;
+  revenueTerms?: {
+    funders: number;
+    vendor: number;
+    maintenance: number;
+    treasury: number;
+  };
+  payoutCadence?: string;
+  underfundedOutcome?: string;
 }
 
 export interface FilterParams {
@@ -39,7 +54,21 @@ const mockStations: Station[] = [
     targetAmount: 70000,
     apy: 'APY 8-12%',
     closesIn: '15 days',
-    priority: 'essential'
+    priority: 'essential',
+    images: ['/api/placeholder/400/200', '/api/placeholder/400/200', '/api/placeholder/400/200'],
+    installETA: '30-45 days',
+    startingTariff: '₦120/kWh',
+    vendorStake: 10000,
+    hcsFeed: '0.0 station-2',
+    lastSync: 'Stale',
+    revenueTerms: {
+      funders: 60,
+      vendor: 20,
+      maintenance: 10,
+      treasury: 10
+    },
+    payoutCadence: 'weekly via HCS proofs',
+    underfundedOutcome: 'refund or roll (governance)'
   },
   {
     id: 'nairobi-tech-hub',
